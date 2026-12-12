@@ -498,13 +498,13 @@ int main()
             switch (choice3)
             {
             case 1:
-                // first_fit();
+                first_fit();
                 break;
             case 2:
-                // best_fit();
+                best_fit();
                 break;
             case 3:
-                // worst_fit();
+                worst_fit();
                 break;
             case 4:
                 break;
