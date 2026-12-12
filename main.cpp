@@ -111,8 +111,193 @@ void fcfs(vector<Process> p){
 
 
 // 2. CONTIGUOUS MEMORY ALLOCATION ALGORITHMS
+// get user input for memory blocks and processes
+void get_input(int &m, int &n, vector<int> &blockSize, vector<int> &processSize) {
+    cout << "Enter the number of memory blocks: ";
+    cin >> m;
+    blockSize.resize(m);
+    cout << "Enter the size of each block: ";
+    for (int i = 0; i < m; i++) {
+        cin >> blockSize[i];
+    }
+    cout << "Enter the number of processes: ";
+    cin >> n;
+    // Resize vector to store the sizes of the processes
+    processSize.resize(n);
+    cout << "Enter the size of each process: ";
+    for (int i = 0; i < n; i++) {
+        cin >> processSize[i];
+    }
+}
+
+// display the allocation status of each process
+void display_allocation_status(int n, const vector<int> &processSize,
+    const vector<int> &allocation,
+    const vector<int> &beforeAllocation,
+    const vector<int> &afterAllocation) {
+    cout << "\nProcess No.\tProcess Size\tBlock no.\tSize Before\tRemaining Size\n";
+    // loop through each process and print the details of its allocation status
+    for (int i = 0; i < n; i++)
+    {
+        cout << " " << i+1 << "\t\t" << processSize[i] << "\t\t";
+        // Print the process number and size
+        if (allocation[i] != -1)
+            cout << allocation[i] + 1 << "\t\t" << beforeAllocation[i] << "\t\t" << afterAllocation[i];
+            // If allocated, print the block number and its size before and after allocation
+        else
+        // if the process is not allocated a block, print "Not Allocated"
+            cout << "Not Allocated\t -\t\t -";
+        cout << endl;
+    }
+}
+    
+void first_fit() {
+    cout << "========= First Fit Memory Allocation Algorithm selected =========" << endl;
+    int m, n; //m is the number of memory blocks, n is the number of processes
+    vector<int> blockSize;
+    vector<int> processSize;
+    get_input(m, n, blockSize, processSize);
+
+    // Store the available size of the selected block before allocation
+    vector<int> beforeAllocation(n, 0);
+    // Store the remaining size of the selected block after allocation
+    vector<int> afterAllocation(n, 0);
+    // Initialize each process's allocation status to -1 (not allocated)
+    vector<int> allocation(n, -1);
+
+    // loop through each process in their given order
+    for (int i = 0; i < n; i++)
+    {
+        int candidateIdx = -1; // Initialize the first fit block index to -1
+        for (int j = 0; j < m; j++)
+        // loop through each block to find the first suitable block for the current process
+        {
+            if (blockSize[j] >= processSize[i]) 
+            {   candidateIdx = j; 
+                break; 
+                // stop searching once the first suitable block is found 
+            }
+        }
+                if(candidateIdx != -1) // If we found a block for the current process
+                {
+                    // Store the available size of block j before allocation
+                    beforeAllocation[i] = blockSize[candidateIdx];
+                    // Allocate block j to the current process
+                    allocation[i] = candidateIdx;
+                    // reduce the available memory in this block
+                    blockSize[candidateIdx] -= processSize[i];
+                   // update the remaining size of the block after allocation
+                    afterAllocation[i] = blockSize[candidateIdx];   
+                }
+    }
+    cout<<"--- First Fit ---"<<endl;
+    display_allocation_status(n, processSize, allocation, beforeAllocation, afterAllocation); 
+    // Call the function to display the allocation status of each process
+}
+
+void best_fit() {
+    cout << "========= Best Fit Memory Allocation Algorithm selected =========" << endl;
+    int m, n; //m is the number of memory blocks, n is the number of processes
+    vector<int> blockSize;
+    vector<int> processSize;
+    get_input(m, n, blockSize, processSize); 
+
+    vector<int> beforeAllocation(n, 0);
+    vector<int> afterAllocation(n, 0);
+    vector<int> allocation(n, -1);
+
+    //loop through each process in its given order 
+    for (int i = 0; i < n; i++) 
+    {
+        int candidateIdx = -1; 
+        // Initialize the best fit block index to -1
+        for (int j = 0; j < m; j++) 
+        // Search for the smallest suitable memory block
+        {   if (blockSize[j] == processSize[i])
+            {   candidateIdx = j; 
+                // If the block size is equal to the process size, we found the best fit block
+                break; 
+                // Break the loop since we found the best fit block
+            } 
+            else if (blockSize[j] >= processSize[i]) 
+            {// Check if the block has enough available memory for the current process
+                if (candidateIdx == -1)
+                // If no suitable block has been found yet
+                    candidateIdx = j; // Set block j as the initial best fit candidate
+                else if (blockSize[candidateIdx] > blockSize[j])  
+                // If the current block is smaller than the previous candidate
+                    candidateIdx = j;  
+                    // Update the best fit candidate to the smaller blockk
+            }
+        }
+
+        // If we found a block that is best fit for the current process 
+        if (candidateIdx != -1) 
+        {   // store the size of the block before allocation    
+            beforeAllocation[i] = blockSize[candidateIdx]; 
+            // we allocate the best fit block to the current process
+            allocation[i] = candidateIdx; 
+            // Reduce available memory in this block. 
+            blockSize[candidateIdx] -= processSize[i]; 
+            // update the remaining size of the block after allocation
+            afterAllocation[i] = blockSize[candidateIdx];         
+        } 
+    } 
+    cout<<"--- Best Fit ---"<<endl;
+    display_allocation_status(n, processSize, allocation, beforeAllocation, afterAllocation); // Call the function to display the allocation status of each process
+
+} 
+
+void worst_fit() {
+    cout << "========= Worst Fit Memory Allocation Algorithm selected =========" << endl;
+    int m, n; //m is the number of memory blocks, n is the number of processes
+    vector<int> blockSize;
+    vector<int> processSize;
+    get_input(m, n, blockSize, processSize); // Call the function to get user input for memory blocks and processes
+    
+    // Store the available size of the selected block before allocation
+    vector<int> beforeAllocation(n, 0);
+    // Store the remaining size of the selected block after allocation
+    vector<int> afterAllocation(n, 0);
+    // Initialize each process's allocation status to -1 (not allocated)
+    vector<int> allocation(n, -1);
 
 
+
+    // loop through each process in their given order
+    for (int i=0; i<n; i++)
+    {
+        int candidateIdx = -1;
+        // Initialize the worst fit block index to -1
+        for (int j=0; j<m; j++)
+        {// Search for the largest suitable memory block
+            if (blockSize[j] >= processSize[i]) // If block j is suitable for process i
+            {
+                if (candidateIdx == -1) // If no worst fit block has been found yet
+                    candidateIdx = j; // Set block j as the initial worst fit candidate
+                else if (blockSize[candidateIdx] < blockSize[j]) // If block j is larger than the worst fit block found so far
+                    candidateIdx = j; // Update the worst fit candidate to the larger block
+            }
+        }
+
+        // If we found a block for current process
+        if (candidateIdx != -1)
+        {
+           // store the size of the block before allocation
+            beforeAllocation[i] = blockSize[candidateIdx];
+            // allocate the worst fit block to the current process
+            allocation[i] = candidateIdx;
+            // Reduce available memory in this block.
+            blockSize[candidateIdx] -= processSize[i];
+            // update the remaining size of the block after allocation
+            afterAllocation[i] = blockSize[candidateIdx]; 
+        }
+    }
+    cout<<"--- Worst Fit ---"<<endl;
+  display_allocation_status(n, processSize, allocation, beforeAllocation, afterAllocation); 
+  // Call the function to display the allocation status of each process
+
+}
 
 // 3. PAGE REPLACEMENT ALGORITHMS
 int pageFifo(int frames, const vector<int> &refs)
