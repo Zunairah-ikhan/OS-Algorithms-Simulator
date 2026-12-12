@@ -2,7 +2,10 @@
 #include <sstream>
 #include <vector>
 #include <algorithm>
+#include <string>
+#include <queue>
 #include <iomanip>
+#include <limits>
 using namespace std;
 
 // 1. CPU SCHEDULING ALGORITHMS
@@ -16,23 +19,22 @@ struct Process
     int wt;  // waiting time
     int tat; // turnaround time
 };
-struct GanttBlock
-{
+struct GanttBlock{
     string name;
     int start;
     int end;
 };
-int read(int defaultInt)
+int read()
 {
     string s;
     getline(cin, s);
     if (s.empty())
-        return defaultInt;
+        return 0;
     stringstream ss(s);
     int val;
     if (ss >> val)
         return val;
-    return defaultInt;
+    return 0;
 }
 void addGanttBlock(vector<GanttBlock> &chart, const string &name, int startTime, int endTime)
 {
@@ -49,10 +51,8 @@ void addGanttBlock(vector<GanttBlock> &chart, const string &name, int startTime,
 }
 void print(const string &algo, const vector<Process> &process, const vector<GanttBlock> &chart)
 {
-    cout << endl
-         << algo << " Algorithm" << endl;
-    cout << endl
-         << "Gantt Chart" << endl;
+    cout << endl << algo << " Algorithm" << endl;
+    cout << endl << "Gantt Chart" << endl;
     for (const auto &block : chart)
     {
         cout << "|" << block.name << " (" << block.start << "-" << block.end << ") ";
@@ -60,9 +60,10 @@ void print(const string &algo, const vector<Process> &process, const vector<Gant
     cout << "|" << endl;
     cout << "Calculations Table: " << endl;
     cout << "__________________________________________________________________________________________" << endl;
-    cout << "Process\tArrival Time\tBurst Time\nWaiting Time\tTurnaround Time" << endl;
+    cout << "Process\tArrival Time\tBurst Time\tWaiting Time\tTurnaround Time" << endl;
     cout << "__________________________________________________________________________________________" << endl;
-    double sum_wt, sum_tat = 0.0;
+    double sum_wt = 0.0;
+    double sum_tat = 0.0;
     for (const auto &p : process)
     {
         sum_wt += p.wt;
@@ -70,18 +71,48 @@ void print(const string &algo, const vector<Process> &process, const vector<Gant
         cout << "P" << p.id << "\t" << p.at << "\t\t" << p.bt << "\t\t" << p.wt << "\t\t" << p.tat << "\n";
     }
     int n = static_cast<int>(process.size());
-    cout << endl
-         << "Average Waiting Time: " << sum_wt / n << endl;
-    cout << endl
-         << "Average Turnaround Time: " << sum_tat / n << endl;
+    cout << endl << "Average Waiting Time: " << sum_wt / n;
+    cout << endl << "Average Turnaround Time: " << sum_tat / n << endl<<endl;
 }
 
 // 1.1 FCFS
+void fcfs(vector<Process> p){
+    int n = static_cast<int>(p.size());
+    vector<GanttBlock> chart;
+    sort(p.begin(), p.end(), [](const Process& a, const Process& b){
+        if (a.at != b.at) return a.at < b.at;
+        return a.id < b.id;
+    });
+    int time = 0;
+    for (int i = 0; i<n; i++){
+        if (time < p[i].at){
+            addGanttBlock(chart, "idle", time, p[i].at);
+            time = p[i].at;
+        }
+        int start = time;
+        time+=p[i].bt;
+        p[i].ct = time;
+        p[i].tat = p[i].ct - p[i].at;
+        p[i].wt = p[i].tat - p[i].bt;
+        addGanttBlock(chart, "P"+to_string(p[i].id), start, time);
+    }
+    sort(p.begin(), p.end(), [](const Process& a, const Process& b){
+        return a.id < b.id;
+    });
+    print("FCFS ", p, chart);
+}
+
 // 1.2 Non-Preemptive SJF
+
 // 1.3 Preeptive SJF
+
 // 1.4 RR
 
+
+
 // 2. CONTIGUOUS MEMORY ALLOCATION ALGORITHMS
+
+
 
 // 3. PAGE REPLACEMENT ALGORITHMS
 int pageFifo(int frames, const vector<int> &refs)
@@ -231,16 +262,43 @@ int main()
         cout << "2. Contiguous Memory Allocation :" << endl;
         cout << "3. Page Replacement Algorithms:" << endl;
         cout << "4. Exit" << endl
-             << endl;
+        << endl;
 
         int choice;
-        cin >> choice;
+        cin >> choice;        
+        
         switch (choice)
         {
         case 1:
-            cout << "Choose a CPU Scheduling Algorithm:" << endl;
-            // call all algos
+        {
+            int n;
+            cout<<endl<<"Enter the number of processes: ";
+            cin >> n;
+            if (n<=0){
+                cout << "Number of processes must be a natural number greater than 0";
+                return 0;
+            }
+            cin.ignore((numeric_limits<streamsize>::max)(), '\n');
+            vector<Process> p(n);
+            cout<<"Enter Process arrival times"<<endl;
+            for(int i=0; i<n; i++){
+                p[i].id = i+1;
+                cout<<"P"<<p[i].id<<" arrival time: ";
+                p[i].at=read();
+            }
+            cout<<endl<<"Enter Process burst times"<<endl;
+            for(int i=0; i<n; i++){
+                cout<<"P"<<p[i].id<<" burst time: ";
+                cin >> p[i].bt;
+                p[i].rt = p[i].bt;
+                p[i].ct = 0;
+                p[i].wt = 0;
+                p[i].tat = 0;
+            }
+            cout << "Running CPU Scheduling Algorithm:" << endl;
+            fcfs(p);
             break;
+        }
         case 2:
             cout << endl
                  << "Choose a Contiguous Memory Allocation Method:" << endl;
