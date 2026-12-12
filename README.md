@@ -4,6 +4,97 @@
 
 ### Contiguous Memory Allocation Algorithms
 
+The simulator implements three contiguous memory allocation algorithms:
+- **First Fit:** Selects the first suitable memory block.
+- **Best Fit:** Selects the smallest suitable memory block.
+- **Worst Fit:** Selects the largest suitable memory block.
+
+The implementation uses variable partitioning, allowing the remaining
+space of a memory block to be used by subsequent processes.
+
+#### Input
+- Number of memory blocks.
+- Size of each memory block.
+- Number of processes.
+- Memory requirement of each process.
+
+#### Output
+- Process number and size.
+- Allocated block number.
+- Available block size before allocation.
+- Remaining block size after allocation.
+
+Processes that cannot be allocated are displayed as "Not Allocated".
+
+
+### Compile and Run
+The Contiguous Memory Allocation module is part of the main simulator in `main.cpp`:
+
+```
+g++ -o simulator main.cpp
+./simulator
+```
+
+From the main menu, choose **2. Contiguous Memory Allocation**, then 
+
+**1. First Fit**
+
+**2. Best Fit**
+
+**3. Worst Fit**.
+
+### Sample Results
+
+The same sample input is used for all three contiguous memory allocation algorithms.
+
+**Menu choices:**
+- First Fit: `2`, then `1`.
+- Best Fit: `2`, then `2`.
+- Worst Fit: `2`, then `3`.
+
+**Sample input:**
+```
+Enter the number of memory blocks: 5
+Enter the size of each block: 300 150 450 250 100
+Enter the number of processes: 5
+Enter the size of each process: 120 240 180 400 100
+```
+
+**Sample output:**
+
+```
+--- First Fit ---
+
+Process No.    Process Size    Block no.        Size Before    Remaining Size
+1              120             1                300            180
+2              240             3                450            210
+3              180             1                180            0
+4              400             Not Allocated    -              -
+5              100             2                150            50
+```
+
+```
+--- Best Fit ---
+
+Process No.    Process Size    Block no.        Size Before    Remaining Size
+1              120             2                150            30
+2              240             4                250            10
+3              180             1                300            120
+4              400             3                450            50
+5              100             5                100            0
+```
+
+```
+--- Worst Fit ---
+
+Process No.    Process Size    Block no.        Size Before    Remaining Size
+1              120             3                450            330
+2              240             3                330            90
+3              180             1                300            120
+4              400             Not Allocated    -              -
+5              100             4                250            150
+```
+
 ### Page Replacement Algorithms
 
 It compares three page replacement algorithms: **FIFO**, **Optimal**, and **LRU**. Given a frame size and a reference string, it reports the number of page faults, hits, hit ratio, and miss ratio for each algorithm in a single summary table.
@@ -63,4 +154,15 @@ LRU       12            8           0.40        0.60
 ### References
 
 1. [GeeksforGeeks/FCFS](https://www.geeksforgeeks.org/operating-systems/program-for-fcfs-cpu-scheduling-set-1/) : used to understand running of the FCFS Algorithm
-2. 
+
+2. [GeeksforGeeks/First Fit](https://www.geeksforgeeks.org/dsa/program-first-fit-algorithm-memory-management/) : used as a reference for implementing the First Fit algorithm.
+
+3. [GeeksforGeeks/Best Fit](https://www.geeksforgeeks.org/dsa/program-best-fit-algorithm-memory-management/) : used as a reference for implementing the Best Fit algorithm.
+
+4. [GeeksforGeeks/Worst Fit](https://www.geeksforgeeks.org/dsa/program-worst-fit-algorithm-memory-management/) : used as a reference for implementing the Worst Fit algorithm.
+
+5. [GeeksforGeeks/Pass by Reference](https://www.geeksforgeeks.org/cpp/cpp-functions-pass-by-reference/) : used to understand parameter passing by reference.
+
+6. [GeeksforGeeks/Const Reference](https://www.geeksforgeeks.org/cpp/const-reference-vs-normal-parameter-passing-in-cpp/) : used to understand parameter passing by const reference.
+
+7. Silberschatz, A., Galvin, P. B., & Gagne, G. (2018). Operating system concepts (10th ed.). John Wiley & Sons.
