@@ -58,10 +58,10 @@ void print(const string &algo, const vector<Process> &process, const vector<Gant
         cout << "|" << block.name << " (" << block.start << "-" << block.end << ") ";
     }
     cout << "|" << endl;
-    cout << "Calculations Table: " << endl;
-    cout << "__________________________________________________________________________________________" << endl;
+    cout << endl << "Calculations Table: " << endl;
+    cout << "______________________________________________________________________________" << endl;
     cout << "Process\tArrival Time\tBurst Time\tWaiting Time\tTurnaround Time" << endl;
-    cout << "__________________________________________________________________________________________" << endl;
+    cout << "______________________________________________________________________________" << endl;
     double sum_wt = 0.0;
     double sum_tat = 0.0;
     for (const auto &p : process)
@@ -103,12 +103,137 @@ void fcfs(vector<Process> p){
 }
 
 // 1.2 Non-Preemptive SJF
+void sjf(vector<Process> p){
+    int n = static_cast<int>(p.size());
+    vector<bool> done(n, false);
+    vector<GanttBlock> chart;
+    int completed = 0;
+    int time = 0;
+    while(completed < n){
+        int index = -1;
+        for(int i=0;i<n;i++){
+            if(!done[i] && p[i].at<=time){
+                if(index==-1 ||
+                p[i].bt<p[index].bt ||
+                (p[i].bt==p[index].bt && p[i].at<p[index].at) ||
+                (p[i].bt==p[index].bt && p[i].at==p[index].at && p[i].id<p[index].id)
+            ){ index = i; }
+            }
+        }
+        if (index==-1){
+            int next = numeric_limits<int>::max();
+            for(int i=0;i<n;i++){
+                if(!done[i] && p[i].at<next){ next = p[i].at; }
+            }
+            addGanttBlock(chart, "idle", time, next);
+            time = next;
+        } else {
+            int start = time;
+            time += p[index].bt;
+            p[index].ct=time;
+            p[index].tat=p[index].ct - p[index].at;
+            p[index].wt=p[index].tat-p[index].bt;
+            done[index]=true;
+            completed++;
+            addGanttBlock(chart,"P"+to_string(p[index].id),start,time);
+        }
+    }
+    print("SJF(Non Preemptive)", p, chart);
+}
 
-// 1.3 Preeptive SJF
+// 1.3 Preemptive SJF or SRTF
+void srtf(vector<Process> p){
+    int n = static_cast<int>(p.size());
+    vector<GanttBlock> chart;
+    int completed = 0;
+    int time = 0;
+    while(completed < n){
+        int index = -1;
+        for(int i=0;i<n;i++){
+            if(p[i].rt>0 && p[i].at<=time){
+                if(index==-1 ||
+                p[i].rt<p[index].rt ||
+                (p[i].rt==p[index].rt && p[i].at<p[index].at) ||
+                (p[i].rt==p[index].rt && p[i].at==p[index].at && p[i].id<p[index].id)
+            ){ index = i; }
+            }
+        }
+        if (index==-1){
+            addGanttBlock(chart, "idle", time, time+1);
+            time++;
+        } else {
+            addGanttBlock(chart, "P"+to_string(p[index].id), time, time+1);
+            p[index].rt--;
+            time++;
+
+            if (p[index].rt == 0){
+                p[index].ct=time;
+                p[index].tat=p[index].ct - p[index].at;
+                p[index].wt=p[index].tat-p[index].bt;
+                completed++;
+            }
+        }
+    }
+    print("SRTF", p, chart);
+}
 
 // 1.4 RR
-
-
+void rr(vector<Process> p, int quantum) {
+    int n = static_cast<int>(p.size());
+    vector<bool> inQueue(n, false);
+    queue<int> readyQueue;
+    vector<GanttBlock> chart;
+    int completed = 0;
+    int time = 0;
+    auto enqueueArrivals = [&](int t) {
+        vector<int> candidates;
+        for (int i = 0; i < n; i++) {
+            if (!inQueue[i] && p[i].rt > 0 && p[i].at <= t) {
+                candidates.push_back(i);
+            }
+        }
+        sort(candidates.begin(), candidates.end(), [&](int a, int b) {
+            if (p[a].at != p[b].at) return p[a].at < p[b].at;
+            return p[a].id < p[b].id;
+        });
+        for (int idx : candidates) {
+            readyQueue.push(idx);
+            inQueue[idx] = true;
+        }
+    };
+    enqueueArrivals(0);
+    while (completed < n) {
+        if (readyQueue.empty()) {
+            int next = numeric_limits<int>::max();
+            for (int i = 0; i < n; i++) {
+                if (p[i].rt > 0 && p[i].at < next) {
+                    next = p[i].at;
+                }
+            }
+            if (time < next) {
+                addGanttBlock(chart, "IDLE", time, next);
+                time = next;
+            }
+            enqueueArrivals(time);
+            continue;
+        }
+        int index = readyQueue.front();
+        readyQueue.pop();
+        int runTime = min(quantum, p[index].rt);
+        int startTime = time;
+        time += runTime;
+        p[index].rt -= runTime;
+        addGanttBlock(chart, "P"+to_string(p[index].id), startTime, time);
+        enqueueArrivals(time);
+        if (p[index].rt == 0) {
+            p[index].ct = time;
+            p[index].tat = p[index].ct - p[index].at;
+            p[index].wt = p[index].tat - p[index].bt;
+            completed++;
+        } else { readyQueue.push(index); }
+    }
+    print("RR (Quantum = " + to_string(quantum) + ")", p, chart);
+}
 
 // 2. CONTIGUOUS MEMORY ALLOCATION ALGORITHMS
 // get user input for memory blocks and processes
@@ -480,8 +605,13 @@ int main()
                 p[i].wt = 0;
                 p[i].tat = 0;
             }
-            cout << "Running CPU Scheduling Algorithm:" << endl;
+            int quantum;
+            cout<<endl<<"Enter Quantum time for Round Robin: " <<endl;
+            cin >> quantum;
             fcfs(p);
+            sjf(p);
+            srtf(p);
+            rr(p, quantum);
             break;
         }
         case 2:
