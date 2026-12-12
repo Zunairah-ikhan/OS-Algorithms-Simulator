@@ -28,6 +28,16 @@ The program prompts for:
 2. Number of references
 3. The reference string (page numbers separated by spaces)
 
+#### Metrics
+
+- Hits = total references - page faults
+- Hit ratio = hits / total references
+- Miss ratio = page faults / total references
+
+### Installation & Configuration
+
+### Sample Outputs
+
 #### Sample Run
 
 Menu choices: `3`, then `1`.
@@ -49,16 +59,6 @@ FIFO      15            5           0.25        0.75
 Optimal   9             11          0.55        0.45
 LRU       12            8           0.40        0.60
 ```
-
-#### Metrics
-
-- Hits = total references - page faults
-- Hit ratio = hits / total references
-- Miss ratio = page faults / total references
-
-### Installation & Configuration
-
-### Sample Outputs
 
 ### References
 
