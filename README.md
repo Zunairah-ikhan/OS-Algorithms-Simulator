@@ -1,5 +1,9 @@
 # OS Algorithms Simulator
 
+### Introduction
+
+The OS Algorithms Simulator demonstrates how operating systems manage system resources through three main modules: CPU Scheduling, Contiguous Memory Allocation, and Page Replacement. The simulator allows users to provide different datasets at runtime to observe the behavior of different algorithms and compare their performance under varying conditions.
+
 ### CPU Scheduling Algorithms
 
 CPU scheduling is the process by which the operating system decides which process gets the CPU next. Since the CPU can run only one process at a time, the OS picks one from the ready queue whenever the CPU becomes free. It aims to maximize CPU utilization and throughput while minimizing the waiting time and response time of processes.
