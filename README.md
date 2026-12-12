@@ -2,6 +2,24 @@
 
 ### CPU Scheduling Algorithms
 
+CPU scheduling is the process by which the operating system decides which process gets the CPU next. Since the CPU can run only one process at a time, the OS picks one from the ready queue whenever the CPU becomes free. It aims to maximize CPU utilization and throughput while minimizing the waiting time and response time of processes.
+
+- **First-Come, First-Served (FCFS):** process that comes first and requests the CPU first will be executed first and the next process is only executed when the previous one finishes
+- **Shortest-Job-First (SJF):** process from the ready queue that has the smallest execution time executed
+- **Shortest-Remaining-Time-First (SRTF):** allows preemption of processes so a running process continues execution until it finishes or a new process with a shorter remaining time arrives
+- **Round Robin (RR):** RR assigns time slices, which is defined as a quantum, to each process in equal portions and in circular order
+
+#### Input
+- Number of processes.
+- Arrival time of each process.
+- Burst time of each process.
+- Quantum for RR.
+
+#### Output
+- Calculation table with waiting time and turnaround time of each process.
+- Gantt Chart.
+- Average waiting and turnaround time.
+
 ### Contiguous Memory Allocation Algorithms
 
 The simulator implements three contiguous memory allocation algorithms:
@@ -124,11 +142,7 @@ The program prompts for:
 - Hits = total references - page faults
 - Hit ratio = hits / total references
 - Miss ratio = page faults / total references
-
-### Installation & Configuration
-
-### Sample Outputs
-
+  
 #### Sample Run
 
 Menu choices: `3`, then `1`.
