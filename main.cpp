@@ -616,13 +616,12 @@ int main()
         }
         case 2:
             cout << endl
-                 << "Choose a Contiguous Memory Allocation Method:" << endl;
+            << "Choose a Contiguous Memory Allocation Method:" << endl;
             cout << "1. First Fit" << endl;
             cout << "2. Best Fit" << endl;
             cout << "3. Worst Fit" << endl;
             cout << "4. Back to Main Menu" << endl
-                 << endl;
-
+            << endl;
             int choice3;
             cin >> choice3;
             switch (choice3)
@@ -645,24 +644,9 @@ int main()
             break;
         case 3:
             cout << endl
-                 << "Page Replacement Algorithms:" << endl;
+            << "Page Replacement Algorithms:" << endl;
             cout << "1. Run FIFO, Optimal and LRU and compare" << endl;
-            cout << "2. Back to Main Menu" << endl
-                 << endl;
-
-            int choice4;
-            cin >> choice4;
-            switch (choice4)
-            {
-            case 1:
-                runPageReplacement();
-                break;
-            case 2:
-                break;
-            default:
-                cout << "Invalid choice. Enter 1 or 2." << endl;
-                continue;
-            }
+            runPageReplacement();
             break;
         case 4:
             cout << "Exiting!!!!" << endl;
